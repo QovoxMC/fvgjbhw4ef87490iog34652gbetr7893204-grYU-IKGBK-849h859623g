@@ -23,7 +23,6 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     { id: 'media', title: 'الفيديوهات والملفات', icon: 'folder', perm: ['media.upload', 'media.delete'], keys: ['media'], render: () => window.PanelContent.media(), prefetch: () => get('media', () => call('admin.media')) },
     { id: 'centers', title: 'السناتر والمواعيد', icon: 'pin', perm: 'centers.edit', keys: ['centers'], render: () => window.PanelContent.centers(), prefetch: () => get('centers', () => call('admin.centers')) },
     { id: 'codes', title: 'الأكواد', icon: 'ticket', perm: ['codes.create', 'codes.manage'], keys: ['codes'], render: () => window.PanelCodes.codes(), prefetch: () => window.PanelCodes.prefetch() },
-    { id: 'payments', title: 'طلبات الدفع', icon: 'wallet', perm: 'payments.review', keys: ['payments'], render: () => window.PanelPayments.view(), prefetch: () => window.PanelPayments.prefetch() },
     { id: 'notices', title: 'الإشعارات', icon: 'bell', perm: 'notices.edit', keys: ['notices'], render: notices, prefetch: () => get('notices', () => call('admin.notices')) },
     { id: 'community', title: 'المجتمع', icon: 'list', perm: 'community.manage', keys: ['community'], render: () => window.PanelCommunity.view(), prefetch: () => window.PanelCommunity.prefetch() },
     { id: 'contacts', title: 'أرقام التواصل', icon: 'phone', perm: 'contacts.edit', keys: ['settings'], render: contacts, prefetch: () => get('settings', () => call('admin.settings')) },
@@ -188,7 +187,7 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     const status = select([['', 'كل الحالات'], ['wait', 'تحت المراجعة'], ['done', 'مفعّل'], ['reject', 'مرفوض'], ['ban', 'موقوف']], sq.status);
     const form = h('form', { class: 'toolbar', role: 'search', onsubmit: e => { e.preventDefault(); sq.q = q.value.trim(); sq.status = status.value; sq.offset = 0; loading(); students(); } }, field('بحث', q), field('الحالة', status), h('button', { class: 'btn primary', type: 'submit' }, icon('search'), 'بحث'));
     const msg = note('success');
-    if (sq.notice) { waNotice(msg, sq.notice.s, sq.notice.kind, []); sq.notice = null; }
+    if (sq.notice) { waNotice(msg, sq.notice.s, sq.notice.kind, sq.notice.reasons || []); sq.notice = null; }
     const rows = r.students.map(s => {
       const actions = h('div', { class: 'actions' });
       if (can('students.approve') && s.status === 'wait') actions.append(h('button', { class: 'btn primary small', type: 'button', onclick: async e => {
@@ -197,7 +196,8 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
         const x = await call('admin.studentSave', { id: s.id, name: s.name, studentPhone: s.studentPhone, parentPhone: s.parentPhone, email: s.email || '', grade: s.grade, governorate: s.governorate || '', school: s.school || '', studyType: s.studyType || '', mode: s.mode || 'online', center: s.mode === 'center' ? (s.center || '') : '', schedule: s.mode === 'center' ? (s.schedule || '') : '', reasons: [], status: 'done' });
         if (!x.ok) { busy(btn, false); alert(msg, message(x.code)); return; }
         sq.notice = { s: { ...s, status: 'done' }, kind: 'done' };
-        students();
+        await students();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } }, icon('check'), 'تفعيل'));
       if (can('students.approve') && s.status === 'wait') actions.append(h('button', { class: 'btn outline small', type: 'button', onclick: () => studentDialog(s, r.grades, r.reasons, 'reject', r.centers) }, icon('x'), 'رفض'));
       const editable = can('students.edit') || can('students.approve');
@@ -205,7 +205,7 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
       return [h('div', {}, h('b', { text: s.name }), h('div', { class: 'muted small', text: s.mode === 'center' ? 'سنتر' + (s.centerName ? ' · ' + s.centerName : '') + (s.scheduleLabel ? ' · ' + s.scheduleLabel : '') : 'أونلاين' }), s.locked ? h('small', { class: 'muted', text: ' · مقفول مؤقتًا' }) : null, s.status === 'reject' ? h('div', { class: 'muted reject-summary', text: rejectSummary(s.reject) }) : null), num(s.studentPhone), s.grade || '—', pill(s.status), date(s.createdAt), actions];
     });
     const bulk = [can('students.logout') ? h('button', { class: 'btn outline small', type: 'button', onclick: () => resetAll('sessions') }, icon('logout'), 'إنهاء جلسات الكل') : null, can('students.devices') ? h('button', { class: 'btn outline small', type: 'button', onclick: () => resetAll('devices') }, icon('monitor'), 'ريسيت بصمات الكل') : null].filter(Boolean);
-    setView(card('الطلاب', `${r.total} نتيجة`, bulk.length ? bulk : null, form, msg, grid(['الاسم', 'رقم الطالب', 'المرحلة', 'الحالة', 'التسجيل', ''], rows, 'مفيش طلاب مطابقين.'), pager(r.total, r.offset, 50, o => { sq.offset = o; loading(); students(); })));
+    setView(card('الطلاب', `${r.total} نتيجة`, bulk.length ? bulk : null, msg, form, grid(['الاسم', 'رقم الطالب', 'المرحلة', 'الحالة', 'التسجيل', ''], rows, 'مفيش طلاب مطابقين.'), pager(r.total, r.offset, 50, o => { sq.offset = o; loading(); students(); })));
   }
   function waLink(s, kind, reasons) {
     const site = (window.PANEL_CONFIG.site || '').replace(/\/$/, '') + '/login/login.html';
@@ -213,7 +213,9 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     const lines = kind === 'done'
       ? ['أهلًا يا ' + first + '،', 'تم تفعيل حسابك على منصة ألفا شاهين مع الأستاذ مصطفي شاهين.', 'تقدر تسجّل دخولك دلوقتي برقم موبايلك ' + s.studentPhone + ' وكلمة المرور اللي عملتها وقت التسجيل:', site, '', 'بالتوفيق،', 'فريق منصة ألفا شاهين']
       : ['أهلًا يا ' + first + '،', 'راجعنا بيانات حسابك على منصة ألفا شاهين، ومحتاجين تعدّل شوية حاجات قبل ما نفعّل الحساب:', ...reasons.map(x => '- ' + x), '', 'سجّل دخول تاني بحسابك من الرابط ده وعدّل بياناتك، وهنراجعها تاني في أسرع وقت:', site, '', 'فريق منصة ألفا شاهين'];
-    return 'https://wa.me/20' + String(s.studentPhone).slice(1) + '?text=' + encodeURIComponent(lines.join('\n'));
+    const digits = String(s.studentPhone || '').replace(/\D/g, '').replace(/^00/, '');
+    const intl = digits.startsWith('20') ? digits : digits.startsWith('0') ? '20' + digits.slice(1) : '20' + digits;
+    return 'https://wa.me/' + intl + '?text=' + encodeURIComponent(lines.join('\n'));
   }
   function waButton(s, kind, reasons = []) {
     return h('a', { class: 'btn small wa-btn', href: waLink(s, kind, reasons), target: '_blank', rel: 'noopener noreferrer' }, icon('whatsapp'), kind === 'done' ? 'إرسال رسالة الموافقة عبر واتساب' : 'إرسال سبب الرفض عبر واتساب');
@@ -278,8 +280,8 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
       if (!x.ok) { alert(box, message(x.code)); return; }
       const was = s.status;
       Object.assign(s, x.student);
-      if (f.status.value === 'done' && was !== 'done') waNotice(box, s, 'done', []);
-      else if (rejecting) waNotice(box, s, 'reject', codes.filter(c => c !== 'other').map(c => { const found = reasonEntries.find(([k]) => k === c); return found ? found[1] : c; }).filter(Boolean).concat(noteText ? [noteText] : []));
+      if (f.status.value === 'done' && was !== 'done') { sq.notice = { s: { ...s, status: 'done' }, kind: 'done' }; waNotice(box, s, 'done', []); }
+      else if (rejecting) { const rs = codes.filter(c => c !== 'other').map(c => { const found = reasonEntries.find(([k]) => k === c); return found ? found[1] : c; }).filter(Boolean).concat(noteText ? [noteText] : []); sq.notice = { s: { ...s, status: 'reject' }, kind: 'reject', reasons: rs }; waNotice(box, s, 'reject', rs); }
       else alert(box, 'تم حفظ بيانات الطالب.', 'success');
       students();
     } }, icon('check'), 'حفظ');
