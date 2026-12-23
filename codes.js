@@ -14,7 +14,7 @@ window.PanelCodes = (() => {
   const state = { q: '', offset: 0, kind: '', state: '', amount: '' };
   const codesKey = () => 'codes:' + JSON.stringify([state.q, state.offset, state.kind, state.state, state.amount]);
   const prefetch = () => K.get(codesKey(), () => call('admin.codes', { q: state.q, offset: state.offset, kind: state.kind, state: state.state, amount: parseInt(state.amount, 10) || 0 }));
-  const DEFAULT_MESSAGES = ['مع ألفا الفيزياء دائمًا متميزون. بالتوفيق يا بطل.', 'المذاكرة بفهم وربط هي أسرع طريق للتفوق.', 'كل محاضرة بتحلها بتقربك من الدرجة النهائية.', 'ركّز، حل الواجب، وراجع أول بأول. النتيجة هتفرق معاك.', 'التفوق قرار، وأنت أخدته. كمّل طريقك بثقة.', 'متأجلش مذاكرة النهارده لبكرة، الوقت هو سر نجاحك.'];
+  const DEFAULT_MESSAGES = ['مع ألفا الفيزياء.. الفهم هو القوة. بالتوفيق يا بطل.', 'المذاكرة بفهم وربط هي أسرع طريق للتفوق.', 'كل محاضرة بتحلها بتقربك من الدرجة النهائية.', 'ركّز، حل الواجب، وراجع أول بأول. النتيجة هتفرق معاك.', 'التفوق قرار، وأنت أخدته. كمّل طريقك بثقة.', 'متأجلش مذاكرة النهارده لبكرة، الوقت هو سر نجاحك.'];
   const pick = list => list[Math.floor(Math.random() * list.length)];
   function art() {
     if (art.p) return art.p;
@@ -91,7 +91,7 @@ window.PanelCodes = (() => {
       ctx.fillText(m, x + w * 0.5, y + hgt * 0.78);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '400 ' + Math.round(hgt * 0.032) + 'px "IBM Plex Sans Arabic", Tahoma, sans-serif';
-      ctx.fillText('مع ألفا الفيزياء دائمًا متميزون', x + w * 0.5, y + hgt * 0.9);
+      ctx.fillText('ألفا الفيزياء — منصة تعليمية متكاملة', x + w * 0.5, y + hgt * 0.9);
     }
     ctx.restore();
   }
