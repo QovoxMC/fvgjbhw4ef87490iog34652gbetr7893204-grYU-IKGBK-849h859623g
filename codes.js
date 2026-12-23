@@ -14,7 +14,7 @@ window.PanelCodes = (() => {
   const state = { q: '', offset: 0, kind: '', state: '', amount: '' };
   const codesKey = () => 'codes:' + JSON.stringify([state.q, state.offset, state.kind, state.state, state.amount]);
   const prefetch = () => K.get(codesKey(), () => call('admin.codes', { q: state.q, offset: state.offset, kind: state.kind, state: state.state, amount: parseInt(state.amount, 10) || 0 }));
-  const DEFAULT_MESSAGES = ['مع ألفا الفيزياء.. الفهم هو القوة. بالتوفيق يا بطل.', 'المذاكرة بفهم وربط هي أسرع طريق للتفوق.', 'كل محاضرة بتحلها بتقربك من الدرجة النهائية.', 'ركّز، حل الواجب، وراجع أول بأول. النتيجة هتفرق معاك.', 'التفوق قرار، وأنت أخدته. كمّل طريقك بثقة.', 'متأجلش مذاكرة النهارده لبكرة، الوقت هو سر نجاحك.'];
+  const DEFAULT_MESSAGES = ['ألفا الفيزياء — طريقك لفهم الفيزياء ببساطة. بالتوفيق.', 'المذاكرة بفهم وربط هي أسرع طريق للتفوق.', 'كل محاضرة بتحلها بتقربك من الدرجة النهائية.', 'ركّز، حل الواجب، وراجع أول بأول. النتيجة هتفرق معاك.', 'التفوق قرار، وأنت أخدته. كمّل طريقك بثقة.', 'متأجلش مذاكرة النهارده لبكرة، الوقت هو سر نجاحك.'];
   const pick = list => list[Math.floor(Math.random() * list.length)];
   function art() {
     if (art.p) return art.p;
