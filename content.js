@@ -250,7 +250,7 @@ window.PanelContent = (() => {
       lecBox.replaceChildren(...shown.map(l => {
         const inCourses = data.courses.filter(c => c.lectures.includes(l.id)).map(c => c.title);
         return h('div', { class: 'row-item course-row' },
-          h('div', { class: 'course-info' }, h('b', { text: l.title }), h('small', { class: 'muted', text: l.items.length ? l.items.map(x => ({ video: 'فيديو: ', pdf: 'PDF: ', homework: 'واجب: ', exam: 'امتحان: ' }[x.kind] || '') + x.title + (x.views ? ' (' + x.views + ' مشاهدات)' : '')).join(' · ') : 'لسه مفيهاش محتوى' }), l.audience && l.audience !== 'all' ? h('small', { class: 'muted', text: 'تظهر لـ: ' + audienceText(l) }) : null, h('small', { class: inCourses.length ? '' : 'warn-text', text: inCourses.length ? 'في: ' + inCourses.join('، ') : 'مش مضافة لأي دورة، فالطالب مش هيشوفها' })),
+          h('div', { class: 'course-info' }, h('b', { text: l.title }), h('small', { class: 'muted', text: l.items.length ? l.items.map(x => ({ video: 'فيديو: ', pdf: 'PDF: ', homework: 'واجب: ', submit: 'تسليم الواجب: ', exam: 'امتحان: ' }[x.kind] || '') + x.title + (x.views ? ' (' + x.views + ' مشاهدات)' : '')).join(' · ') : 'لسه مفيهاش محتوى' }), l.audience && l.audience !== 'all' ? h('small', { class: 'muted', text: 'تظهر لـ: ' + audienceText(l) }) : null, h('small', { class: inCourses.length ? '' : 'warn-text', text: inCourses.length ? 'في: ' + inCourses.join('، ') : 'مش مضافة لأي دورة، فالطالب مش هيشوفها' })),
           h('div', { class: 'actions' }, inCourses.length ? null : tone('مش في دورة', 'bad'), tone(l.price ? l.price + ' جنيه' : 'مجانية', l.price ? 'warn' : 'ok'), l.active ? null : tone('مخفية', 'bad'), addTo(l),
             h('button', { class: 'btn outline small', type: 'button', onclick: () => lectureDialog(l, () => { dlg.close(); drawAll(); }) }, icon('edit'), 'تعديل'),
             confirmButton('حذف', 'danger small', async btn => { busy(btn, true); const x = await call('admin.lectureDelete', { id: l.id }); busy(btn, false); if (!x.ok) { alert(msg, message(x.code), 'error'); return; } keep(x); alert(msg, 'اتحذفت المحاضرة من كل الدورات.', 'success'); drawAll(); })));
@@ -337,15 +337,15 @@ window.PanelContent = (() => {
     const items = h('div', { class: 'list' });
     const files = kind => data.files.filter(x => x.kind === kind);
     const quizzes = kind => (data.assessments || []).filter(x => x.kind === kind);
-    const QUIZ = { homework: 'واجب', exam: 'امتحان' };
+    const QUIZ = { homework: 'واجب', submit: 'تسليم الواجب', exam: 'امتحان' };
     function quizRow(it, i) {
-      const title = h('input', { value: it.title, maxlength: 100, placeholder: it.kind === 'exam' ? 'مثال: امتحان الباب الأول' : 'مثال: واجب المحاضرة', 'aria-label': 'اسم العنصر' });
+      const title = h('input', { value: it.title, maxlength: 100, placeholder: it.kind === 'exam' ? 'مثال: امتحان الباب الأول' : it.kind === 'submit' ? 'مثال: تسليم واجب الدرس' : 'مثال: واجب المحاضرة', 'aria-label': 'اسم العنصر' });
       title.addEventListener('input', () => { it.title = title.value; });
       const list = quizzes(it.kind);
       const sel = h('select', { 'aria-label': QUIZ[it.kind] }, h('option', { value: '', text: list.length ? 'اختار ' + QUIZ[it.kind] + '…' : 'لسه مفيش، اعمل واحد جديد' }), ...list.map(x => h('option', { value: x.id, selected: x.id === it.file, text: x.title + ' · ' + (x.count ?? 0) + ' سؤال' + (x.minutes ? ' · ' + x.minutes + ' د' : '') + (x.active ? '' : ' · مخفي') })));
       sel.addEventListener('change', () => { it.file = sel.value; const q = list.find(x => x.id === sel.value); if (q && !it.title.trim()) { it.title = q.title; title.value = q.title; } });
       const make = K.can('assess.edit') && window.PanelAssess ? h('button', { class: 'btn outline small', type: 'button', onclick: () => window.PanelAssess.editor(null, it.kind, async saved => { if (saved) { await load(true); it.file = saved.id; if (!it.title.trim()) it.title = saved.title; } reopen(); }) }, icon('plus'), 'جديد') : null;
-      return h('div', { class: 'item-row' }, h('span', { class: 'kind', 'data-kind': it.kind }, icon(it.kind === 'exam' ? 'timer' : 'clipboard')), title, sel, h('div', { class: 'actions' }, make,
+      return h('div', { class: 'item-row' }, h('span', { class: 'kind', 'data-kind': it.kind }, icon(it.kind === 'exam' ? 'timer' : it.kind === 'submit' ? 'list' : 'clipboard')), title, sel, h('div', { class: 'actions' }, make,
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'لأعلى', disabled: i === 0, onclick: () => { [d.items[i - 1], d.items[i]] = [d.items[i], d.items[i - 1]]; drawItems(); } }, icon('up')),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'لأسفل', disabled: i === d.items.length - 1, onclick: () => { [d.items[i + 1], d.items[i]] = [d.items[i], d.items[i + 1]]; drawItems(); } }, icon('down')),
         h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'حذف العنصر', onclick: () => { d.items.splice(i, 1); drawItems(); } }, icon('trash'))));
@@ -376,6 +376,7 @@ window.PanelContent = (() => {
     const addVideo = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (d.items.length >= 20) return; d.items.push({ id: '', kind: 'video', title: '', file: '' }); drawItems(); } }, icon('video'), 'فيديو');
     const addPdf = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (d.items.length >= 20) return; d.items.push({ id: '', kind: 'pdf', title: '', file: '' }); drawItems(); } }, icon('pdf'), 'PDF');
     const addHw = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (d.items.length >= 20) return; d.items.push({ id: '', kind: 'homework', title: '', file: '' }); drawItems(); } }, icon('clipboard'), 'واجب');
+    const addSubmit = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (d.items.length >= 20) return; d.items.push({ id: '', kind: 'submit', title: '', file: '' }); drawItems(); } }, icon('list'), 'تسليم الواجب');
     const addExam = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (d.items.length >= 20) return; d.items.push({ id: '', kind: 'exam', title: '', file: '' }); drawItems(); } }, icon('timer'), 'امتحان');
     const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
       d.title = f.title.value.trim(); d.description = f.description.value.trim(); d.price = Math.max(0, parseInt(f.price.value, 10) || 0); d.active = active.box.checked;
@@ -394,7 +395,7 @@ window.PanelContent = (() => {
         h('div', { class: 'form-grid' }, field('اسم المحاضرة', f.title, '', true), field('وصف', f.description, 'اختياري', true), field('السعر بالجنيه', f.price, '0 = مجانية. في الدورات المجانية المحاضرة بتبقى مجانية تلقائي.'), h('div', { class: 'field' }, h('span', { class: 'label', text: 'الحالة' }), active.el)),
         h('div', { class: 'form-grid' }, field('المحاضرة تظهر لمين', aud.select, 'جوه الدورة: لكل طلابها، أو أونلاين بس، أو سناتر ومواعيد معينة.'), aud.box),
         lf.stBox, lf.govWrap,
-        h('div', { class: 'field' }, h('span', { class: 'label', text: 'محتوى المحاضرة بالترتيب' }), items, h('div', { class: 'toolbar' }, h('span', { class: 'muted', text: 'ضيف:' }), addVideo, addPdf, addHw, addExam)), queue, box
+        h('div', { class: 'field' }, h('span', { class: 'label', text: 'محتوى المحاضرة بالترتيب' }), items, h('div', { class: 'toolbar' }, h('span', { class: 'muted', text: 'ضيف:' }), addVideo, addPdf, addHw, addSubmit, addExam)), queue, box
       ], [save, h('button', { class: 'btn outline', type: 'button', onclick: () => (onBack ? onBack() : dlg.close()) }, onBack ? 'رجوع للدورة' : 'إلغاء')]);
       drawItems();
     }

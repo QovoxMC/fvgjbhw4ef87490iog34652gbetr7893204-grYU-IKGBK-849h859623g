@@ -13,7 +13,7 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
   if (!token) { location.replace('index.html'); return; }
   const view = $('#view'), dlg = $('#dlg');
   let me = null;
-  const ACTION_LABELS = { 'totp.enable': 'تفعيل التحقق بخطوتين', 'totp.disable': 'إيقاف التحقق بخطوتين', 'totp.reset': 'إعادة ضبط التحقق بخطوتين لحساب', login: 'تسجيل دخول', password: 'تغيير كلمة المرور', 'student.edit': 'تعديل طالب', 'student.password': 'كلمة مرور مؤقتة لطالب', 'student.logout': 'خروج طالب من أجهزته', 'student.delete': 'حذف طالب', 'stages.save': 'حفظ المراحل', 'courses.save': 'حفظ الدورات', 'settings.save': 'حفظ الإعدادات', 'staff.create': 'إنشاء حساب', 'staff.edit': 'تعديل حساب', 'staff.delete': 'حذف حساب', 'student.reject': 'رفض طالب', 'notices.save': 'حفظ الإشعارات', 'community.postSave': 'تعديل منشور في المجتمع', 'community.postDelete': 'حذف منشور من المجتمع', 'community.commentSave': 'تعديل تعليق في المجتمع', 'community.commentDelete': 'حذف تعليق من المجتمع', 'security.unblock': 'رفع حظر', 'course.create': 'إنشاء دورة', 'course.edit': 'تعديل دورة', 'course.delete': 'حذف دورة', 'courses.order': 'ترتيب الدورات', 'lecture.create': 'إنشاء محاضرة', 'lecture.edit': 'تعديل محاضرة', 'lecture.delete': 'حذف محاضرة', 'centers.save': 'حفظ السناتر', 'file.upload': 'رفع ملف', 'file.delete': 'حذف ملف', 'codes.create': 'إنشاء أكواد', 'code.enable': 'تفعيل كود', 'code.disable': 'إيقاف كود', 'events.clear': 'مسح سجل الأمان', 'audit.clear': 'مسح سجل العمليات', 'assess.create': 'إنشاء واجب أو امتحان', 'assess.edit': 'تعديل واجب أو امتحان', 'assess.delete': 'حذف واجب أو امتحان', 'result.reset': 'إعادة فتح امتحان لطالب', 'data.export': 'تحميل بيانات', 'data.save': 'تعديل بيانات بعد المراجعة', 'data.import': 'استبدال ورقة من Excel', 'student.devices': 'إعادة ضبط بصمات طالب', 'students.devices': 'إعادة ضبط بصمات كل الطلاب', 'students.sessions': 'إنهاء جلسات كل الطلاب', 'views.grant': 'زيادة مشاهدات لطالب' };
+  const ACTION_LABELS = { 'totp.enable': 'تفعيل التحقق بخطوتين', 'totp.disable': 'إيقاف التحقق بخطوتين', 'totp.reset': 'إعادة ضبط التحقق بخطوتين لحساب', login: 'تسجيل دخول', password: 'تغيير كلمة المرور', 'student.edit': 'تعديل طالب', 'student.password': 'كلمة مرور مؤقتة لطالب', 'student.logout': 'خروج طالب من أجهزته', 'student.delete': 'حذف طالب', 'stages.save': 'حفظ المراحل', 'courses.save': 'حفظ الدورات', 'settings.save': 'حفظ الإعدادات', 'staff.create': 'إنشاء حساب', 'staff.edit': 'تعديل حساب', 'staff.delete': 'حذف حساب', 'student.reject': 'رفض طالب', 'notices.save': 'حفظ الإشعارات', 'community.postSave': 'تعديل منشور في المجتمع', 'community.postDelete': 'حذف منشور من المجتمع', 'community.commentSave': 'تعديل تعليق في المجتمع', 'community.commentDelete': 'حذف تعليق من المجتمع', 'security.unblock': 'رفع حظر', 'course.create': 'إنشاء دورة', 'course.edit': 'تعديل دورة', 'course.delete': 'حذف دورة', 'courses.order': 'ترتيب الدورات', 'lecture.create': 'إنشاء محاضرة', 'lecture.edit': 'تعديل محاضرة', 'lecture.delete': 'حذف محاضرة', 'centers.save': 'حفظ السناتر', 'file.upload': 'رفع ملف', 'file.delete': 'حذف ملف', 'codes.create': 'إنشاء أكواد', 'code.enable': 'تفعيل كود', 'code.disable': 'إيقاف كود', 'events.clear': 'مسح سجل الأمان', 'audit.clear': 'مسح سجل العمليات', 'assess.create': 'إنشاء واجب أو امتحان', 'assess.edit': 'تعديل واجب أو امتحان', 'assess.delete': 'حذف واجب أو امتحان', 'result.reset': 'إعادة فتح امتحان لطالب', 'data.export': 'تحميل بيانات', 'data.save': 'تعديل بيانات بعد المراجعة', 'data.import': 'استبدال ورقة من Excel', 'data.clear': 'مسح بيانات', 'student.devices': 'إعادة ضبط بصمات طالب', 'students.devices': 'إعادة ضبط بصمات كل الطلاب', 'students.sessions': 'إنهاء جلسات كل الطلاب', 'views.grant': 'زيادة مشاهدات لطالب' };
   const SECTIONS = [
     { id: 'overview', title: 'نظرة عامة', icon: 'home', perm: '', keys: ['overview'], render: overview, prefetch: () => get('overview', () => call('admin.overview')) },
     { id: 'students', title: 'الطلاب', icon: 'users', perm: 'students.view', keys: ['students'], render: students, prefetch: () => get(studentsKey(), () => call('admin.students', { q: sq.q, status: sq.status, offset: sq.offset })) },
@@ -39,6 +39,7 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
   const WRITES = {
     'admin.studentSave': ['students', 'overview'], 'admin.studentLogout': ['overview', 'devices'], 'admin.studentDelete': ['students', 'overview', 'devices'], 'admin.deviceReset': ['overview', 'devices'], 'admin.studentsReset': ['overview', 'devices', 'health'],
     'admin.dataSave': ['data', 'students', 'overview', 'stages', 'content', 'centers', 'codes', 'notices', 'settings', 'assess', 'results', 'media', 'blocks', 'devices'], 'admin.dataImport': ['data', 'students', 'overview', 'stages', 'content', 'centers', 'codes', 'notices', 'settings', 'assess', 'results', 'media', 'blocks', 'devices'],
+    'admin.dataClear': ['data', 'students', 'overview', 'stages', 'content', 'centers', 'codes', 'notices', 'settings', 'assess', 'results', 'media', 'blocks', 'devices', 'payments', 'community', 'events'],
     'admin.stagesSave': ['stages', 'overview', 'content', 'notices', 'centers', 'students'], 'admin.noticesSave': ['notices'], 'admin.communityPostSave': ['community'], 'admin.communityPostDelete': ['community'], 'admin.communityCommentSave': ['community'], 'admin.communityCommentDelete': ['community'],
     'admin.courseSave': ['content', 'codes', 'overview', 'assess', 'media'], 'admin.courseDelete': ['content', 'codes', 'overview', 'assess', 'media'], 'admin.coursesOrder': ['content'],
     'admin.lectureSave': ['content', 'codes', 'assess', 'media'], 'admin.lectureDelete': ['content', 'codes', 'assess', 'media'],
@@ -211,8 +212,8 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     const site = (window.PANEL_CONFIG.site || '').replace(/\/$/, '') + '/login/login.html';
     const first = String(s.name || '').trim().split(' ')[0] || '';
     const lines = kind === 'done'
-      ? ['أهلًا يا ' + first + '،', 'تم تفعيل حسابك على منصة ألفا شاهين مع الأستاذ مصطفي شاهين.', 'تقدر تسجّل دخولك دلوقتي برقم موبايلك ' + s.studentPhone + ' وكلمة المرور اللي عملتها وقت التسجيل:', site, '', 'بالتوفيق،', 'فريق منصة ألفا شاهين']
-      : ['أهلًا يا ' + first + '،', 'راجعنا بيانات حسابك على منصة ألفا شاهين، ومحتاجين تعدّل شوية حاجات قبل ما نفعّل الحساب:', ...reasons.map(x => '- ' + x), '', 'سجّل دخول تاني بحسابك من الرابط ده وعدّل بياناتك، وهنراجعها تاني في أسرع وقت:', site, '', 'فريق منصة ألفا شاهين'];
+      ? ['أهلًا يا ' + first + '،', 'تم تفعيل حسابك على منصة ألفا الفيزياء مع المهندس مصطفى شاهين.', 'تقدر تسجّل دخولك دلوقتي برقم موبايلك ' + s.studentPhone + ' وكلمة المرور اللي عملتها وقت التسجيل:', site, '', 'بالتوفيق،', 'فريق منصة ألفا الفيزياء']
+      : ['أهلًا يا ' + first + '،', 'راجعنا بيانات حسابك على منصة ألفا الفيزياء، ومحتاجين تعدّل شوية حاجات قبل ما نفعّل الحساب:', ...reasons.map(x => '- ' + x), '', 'سجّل دخول تاني بحسابك من الرابط ده وعدّل بياناتك، وهنراجعها تاني في أسرع وقت:', site, '', 'فريق منصة ألفا الفيزياء'];
     const digits = String(s.studentPhone || '').replace(/\D/g, '').replace(/^00/, '');
     const intl = digits.startsWith('20') ? digits : digits.startsWith('0') ? '20' + digits.slice(1) : '20' + digits;
     return 'https://wa.me/' + intl + '?text=' + encodeURIComponent(lines.join('\n'));
@@ -370,20 +371,17 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
   async function stages() {
     const r = await get('stages', () => call('admin.stages'));
     if (!r.ok) return failed(r, stages);
-    const list = r.stages.map(s => ({ name: s.name, description: s.description, symbol: s.symbol, number: s.number, element: s.element, active: s.active }));
+    const list = r.stages.map(s => ({ name: s.name || '', description: s.description || '', active: s.active !== false }));
     const box = h('div', { class: 'list' });
     const msg = note();
     function draw() {
-      box.replaceChildren(h('div', { class: 'stage-row stage-head', 'aria-hidden': 'true' }, ['اسم المرحلة', 'الوصف', 'الرمز', 'الترتيب', 'الوسم', 'التحكم'].map(t => h('span', { text: t }))), ...list.map((s, i) => {
-        const bind = (el, key, fn) => { el.addEventListener('input', () => { s[key] = fn ? fn(el) : el.value; }); return el; };
+      box.replaceChildren(h('div', { class: 'stage-row stage-head', 'aria-hidden': 'true' }, ['اسم المرحلة', 'الوصف', 'التحكم'].map(t => h('span', { text: t }))), ...list.map((s, i) => {
+        const bind = (el, key) => { el.addEventListener('input', () => { s[key] = el.value; }); return el; };
         const active = h('input', { type: 'checkbox', checked: s.active });
         active.addEventListener('change', () => { s.active = active.checked; });
         return h('div', { class: 'stage-row' },
-          bind(h('input', { value: s.name, maxlength: 80, placeholder: 'اسم المرحلة', 'aria-label': 'اسم المرحلة' }), 'name'),
-          bind(h('input', { value: s.description, maxlength: 160, placeholder: 'وصف قصير', 'aria-label': 'الوصف', class: 'wide' }), 'description'),
-          bind(h('input', { value: s.symbol, maxlength: 4, dir: 'ltr', placeholder: 'CELL', 'aria-label': 'رمز الوحدة' }), 'symbol'),
-          bind(h('input', { value: String(s.number || ''), type: 'number', min: 0, max: 118, dir: 'ltr', placeholder: '1', 'aria-label': 'الترتيب' }), 'number', el => parseInt(el.value, 10) || 0),
-          bind(h('input', { value: s.element, maxlength: 20, dir: 'ltr', placeholder: 'BIOLOGY', 'aria-label': 'اسم الفرع' }), 'element', el => el.value.toUpperCase()),
+          bind(h('input', { value: s.name, maxlength: 80, placeholder: 'مثال: الصف الأول الثانوي', 'aria-label': 'اسم المرحلة' }), 'name'),
+          bind(h('input', { value: s.description, maxlength: 240, placeholder: 'وصف مختصر للمرحلة (اختياري)', 'aria-label': 'الوصف', class: 'wide' }), 'description'),
           h('div', { class: 'ctrl' }, h('label', { class: 'check', title: 'ظاهرة' }, active, 'ظاهرة'),
             h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'لأعلى', disabled: i === 0, onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; draw(); } }, icon('up')),
             h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'لأسفل', disabled: i === list.length - 1, onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; draw(); } }, icon('down')),
@@ -391,19 +389,21 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
       }));
     }
     draw();
-    const add = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (list.length >= 20) return; list.push({ name: '', description: '', symbol: '', number: 0, element: '', active: true }); draw(); box.lastChild.querySelector('input').focus(); } }, icon('plus'), 'إضافة مرحلة');
+    const add = h('button', { class: 'btn outline', type: 'button', onclick: () => { if (list.length >= 20) return; list.push({ name: '', description: '', active: true }); draw(); box.lastChild.querySelector('input').focus(); } }, icon('plus'), 'إضافة مرحلة');
     const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
-      const clean = list.map(s => ({ name: s.name.trim(), description: s.description.trim(), symbol: s.symbol.trim(), number: Number(s.number) || 0, element: s.element.trim().toUpperCase(), active: !!s.active }));
-      const bad = clean.findIndex(s => s.name.length < 2 || (s.symbol && !/^[A-Za-z0-9]{1,4}$/.test(s.symbol)) || s.number < 0 || s.number > 118 || !/^[A-Z ]{0,20}$/.test(s.element));
-      if (bad !== -1) { alert(msg, `راجع المرحلة رقم ${bad + 1}: الاسم حرفين على الأقل، والرمز مثل H أو Na، واسم العنصر بحروف إنجليزي.`); return; }
+      const clean = list.map((s, i) => ({ name: s.name.trim(), description: s.description.trim(), symbol: String(i + 1).padStart(2, '0'), number: i + 1, element: 'PHYSICS', active: !!s.active }));
+      const bad = clean.findIndex(s => s.name.length < 2);
+      if (bad !== -1) { alert(msg, `راجع المرحلة رقم ${bad + 1}: اكتب اسم المرحلة (حرفين على الأقل).`); return; }
+      const dup = clean.findIndex((s, i) => clean.findIndex(t => t.name === s.name) !== i);
+      if (dup !== -1) { alert(msg, `المرحلة «${clean[dup].name}» مكررة، كل مرحلة لازم يكون لها اسم مختلف.`); return; }
       if (!clean.some(s => s.active)) { alert(msg, 'لازم مرحلة واحدة على الأقل تكون ظاهرة.'); return; }
       busy(save, true);
       const x = await call('admin.stagesSave', { stages: clean });
       busy(save, false);
       if (x.ok) put('stages', { ok: true, stages: x.stages });
-      alert(msg, x.ok ? 'تم حفظ المراحل، وهتظهر في الصفحة الأولى وصفحة التسجيل.' : message(x.code), x.ok ? 'success' : 'error');
+      alert(msg, x.ok ? 'تم حفظ المراحل بنجاح، وهتظهر في الصفحة الأولى وصفحة النبذة والتسجيل.' : message(x.code), x.ok ? 'success' : 'error');
     } }, icon('check'), 'حفظ المراحل');
-    setView(card('المراحل الدراسية', 'تظهر في الصفحة الأولى واختيار السنة وقت التسجيل.', [add, save], h('p', { class: 'alert', 'data-type': 'info', text: 'تغيير اسم مرحلة مش بيغيّر مرحلة الطلاب المسجلين قبل كده؛ عدّلهم من صفحة الطلاب لو محتاج.' }), msg, box));
+    setView(card('المراحل الدراسية', 'تظهر في الصفحة الأولى وصفحة النبذة واختيار السنة وقت التسجيل.', [add, save], h('p', { class: 'alert', 'data-type': 'info', text: 'تغيير اسم مرحلة مش بيغيّر مرحلة الطلاب المسجلين قبل كده؛ عدّلهم من صفحة الطلاب لو محتاج.' }), msg, box));
   }
 
   async function notices() {
@@ -539,7 +539,7 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     setView(card('إعدادات الموقع', 'التغييرات بتتطبق على الموقع خلال ثواني.', save, msg,
       h('div', { class: 'list' }, reg.el, maint.el),
       h('div', { class: 'form-grid' }, field('رسالة الصيانة', mm, 'تظهر في صفحة الصيانة. وقت الصيانة محدش من الطلاب يقدر يفتح المنصة.', true), field('إعلان عام', ann, 'يظهر أعلى الصفحة الأولى وفي الرئيسية للطلاب. سيبه فاضي لإخفائه.', true), field('رسائل كارت الكود', codeMessages, 'كل رسالة في سطر؛ لحد 50 رسالة، كل واحدة لحد 160 حرف. بتتوزع عشوائي على الكروت الجديدة. سيبها فاضية للرسائل الافتراضية.', true), field('مدة حظر الجهاز (بالساعات)', hours, 'لما طالب يحاول يفتح أدوات المطور أو كود الصفحة.'))),
-      ...(can('contacts.edit') ? [h('p', { class: 'alert', 'data-type': 'info' }, 'أرقام المستر والدعم العلمي ودعم المنصة اتنقلت لصفحة ', h('a', { href: '#contacts', class: 'link-btn' }, 'أرقام التواصل'), '.')] : []));
+      ...(can('contacts.edit') ? [h('p', { class: 'alert', 'data-type': 'info' }, 'أرقام المهندس مصطفى والدعم العلمي ودعم المنصة اتنقلت لصفحة ', h('a', { href: '#contacts', class: 'link-btn' }, 'أرقام التواصل'), '.')] : []));
   }
 
   async function contacts() {
@@ -550,7 +550,7 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     const teacher = h('input', { dir: 'ltr', inputmode: 'numeric', maxlength: 11, value: s.teacher_phone || '', placeholder: '01xxxxxxxxx', autocomplete: 'off' });
     const subject = h('textarea', { rows: 3, dir: 'ltr', value: lines(s.subject_phones), placeholder: '01xxxxxxxxx' });
     const support = h('textarea', { rows: 3, dir: 'ltr', value: lines(s.support_phones), placeholder: '01xxxxxxxxx' });
-    const about = h('textarea', { rows: 6, maxlength: 1500, value: s.about || '', placeholder: 'اكتب نبذة عن المستر والمنصة. كل فقرة في سطر لوحدها. سيبها فاضية للنص الافتراضي.' });
+    const about = h('textarea', { rows: 6, maxlength: 1500, value: s.about || '', placeholder: 'اكتب نبذة عن المهندس والمنصة. كل فقرة في سطر لوحدها. سيبها فاضية للنص الافتراضي.' });
     let socialsNow = {};
     try { socialsNow = JSON.parse(s.socials || '{}') || {}; } catch { socialsNow = {}; }
     const SOC = [['facebook', 'فيسبوك'], ['youtube', 'يوتيوب'], ['instagram', 'إنستجرام'], ['tiktok', 'تيك توك'], ['telegram', 'تيليجرام'], ['whatsapp', 'قناة واتساب']];
@@ -560,13 +560,13 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     const preview = h('div', { class: 'contact-preview' });
     function drawPreview() {
       const row = (title, list, tone2) => h('div', { class: 'contact-chip', 'data-tone': tone2 }, h('b', { text: title }), list.length ? h('span', { class: 'num', text: list.join(' · ') }) : h('span', { class: 'muted', text: 'مش ظاهر للطلاب' }));
-      preview.replaceChildren(row('الأستاذ مصطفي شاهين', phoneList(teacher.value).slice(0, 1), 'violet'), row('الدعم العلمي', phoneList(subject.value), 'ok'), row('دعم المنصة', phoneList(support.value), 'accent'));
+      preview.replaceChildren(row('المهندس مصطفى شاهين', phoneList(teacher.value).slice(0, 1), 'violet'), row('الدعم العلمي', phoneList(subject.value), 'ok'), row('دعم المنصة', phoneList(support.value), 'accent'));
     }
     [teacher, subject, support].forEach(x => x.addEventListener('input', drawPreview));
     drawPreview();
     const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
       const tp = digits(teacher.value.trim());
-      if (tp && !PHONE.test(tp)) { alert(msg, 'رقم المستر مش رقم موبايل مصري صحيح.'); teacher.focus(); return; }
+      if (tp && !PHONE.test(tp)) { alert(msg, 'رقم المهندس مش رقم موبايل مصري صحيح.'); teacher.focus(); return; }
       const subj = phoneList(subject.value), sup = phoneList(support.value);
       const bad = [...subj, ...sup].find(p => !PHONE.test(p));
       if (bad) { alert(msg, `الرقم ${bad} مش رقم موبايل مصري صحيح.`); return; }
@@ -588,11 +588,11 @@ const PANEL_STUDY_TYPES = ['عام', 'أزهري', 'لغات'];
     setView(
       card('أرقام التواصل', 'الأرقام دي بتظهر للطلاب كزر واتساب واتصال.', save, msg, preview,
         h('div', { class: 'form-grid' },
-          field('رقم الأستاذ مصطفي شاهين', teacher, 'رقم واحد. سيبه فاضي لو مش عايز يظهر.'),
+          field('رقم المهندس مصطفى شاهين', teacher, 'رقم واحد. سيبه فاضي لو مش عايز يظهر.'),
           field('أرقام الدعم العلمي', subject, 'لأسئلة الفيزياء والمادة. لحد 5 أرقام، كل رقم في سطر.'),
           field('أرقام دعم المنصة', support, 'كل رقم في سطر. أول رقم بيظهر للطلاب في المستطيل المميز، والباقي تحته بالترتيب. بتظهر في زرار الدعم في كل صفحات المنصة. لحد 5 أرقام.', true))),
       card('صفحة «عن المنصة» والسوشيال', 'بتظهر في صفحة «عن المنصة» وفي آخر كل صفحة.', null,
-        h('div', { class: 'form-grid' }, field('نبذة عن المستر والمنصة', about, 'لحد 1500 حرف. كل فقرة في سطر.', true), ...socials.map(x => field(x.label, x.input)))));
+        h('div', { class: 'form-grid' }, field('نبذة عن المهندس والمنصة', about, 'لحد 1500 حرف. كل فقرة في سطر.', true), ...socials.map(x => field(x.label, x.input)))));
   }
 
   async function staff(data) {

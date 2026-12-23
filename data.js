@@ -1,9 +1,9 @@
 window.PanelData = (() => {
   const K = window.Kit;
   const { h, icon, call, setView, failed, note, card, field, busy, alert, message, pager, openDialog, dlg, check } = K;
-  const NAMES = { users: 'الطلاب', sessions: 'جلسات الطلاب', grades: 'المراحل', settings: 'الإعدادات', staff: 'حسابات اللوحة', staff_sessions: 'جلسات اللوحة', audit: 'سجل العمليات', courses: 'الدورات', lectures: 'المحاضرات', files: 'الملفات', centers: 'السناتر', codes: 'الأكواد', redemptions: 'استخدام الأكواد', wallet: 'المحفظة', access: 'المحتوى المفتوح', events: 'سجل الأمان', notices: 'الإشعارات', resets: 'استعادة كلمة المرور', blocks: 'الحظر', assessments: 'الواجبات والامتحانات', attempts: 'الدرجات', views: 'مشاهدات الفيديو' };
+  const NAMES = { users: 'الطلاب', sessions: 'جلسات الطلاب', grades: 'المراحل', settings: 'الإعدادات', staff: 'حسابات اللوحة', staff_sessions: 'جلسات اللوحة', audit: 'سجل العمليات', courses: 'الدورات', lectures: 'المحاضرات', files: 'الملفات', centers: 'السناتر', codes: 'الأكواد', redemptions: 'استخدام الأكواد', wallet: 'المحفظة', access: 'المحتوى المفتوح', events: 'سجل الأمان', notices: 'الإشعارات', resets: 'استعادة كلمة المرور', blocks: 'الحظر', assessments: 'الواجبات والامتحانات', attempts: 'الدرجات', payments: 'المدفوعات', views: 'مشاهدات الفيديو', community_posts: 'منشورات المجتمع', community_comments: 'تعليقات المجتمع' };
   const OPS = { update: ['تعديل', 'warn'], delete: ['حذف', 'bad'], add: ['إضافة', 'ok'] };
-  const state = { sheet: 'users', q: '', offset: 0, pending: [], flash: null };
+  const state = { sheet: 'users', q: '', offset: 0, pending: [], selected: new Set(), flash: null };
   const key = () => 'data:' + JSON.stringify([state.sheet, state.q, state.offset]);
   const prefetch = () => K.get(key(), () => call('admin.data', { sheet: state.sheet, q: state.q, offset: state.offset }));
   const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
@@ -117,7 +117,7 @@ window.PanelData = (() => {
       const rows = needle ? x.rows.filter(r => r.some(c => text(c).toLowerCase().includes(needle))) : x.rows;
       sheets.push({ name: nameOf(s), rows: [x.headers, ...rows] });
     }
-    Xlsx.save('name-platform-' + (names.length === 1 ? names[0] : 'data') + '-' + stamp(), sheets);
+    Xlsx.save('alpha-physics-' + (names.length === 1 ? names[0] : 'data') + '-' + stamp(), sheets);
     busy(btn, false);
     alert(msg, names.length === 1 ? 'اتحمل ملف Excel للورقة.' : `اتحمل ملف Excel فيه ${names.length} ورقة.`, 'success');
     return true;
@@ -206,6 +206,30 @@ window.PanelData = (() => {
     } }, icon('upload'), 'استبدال البيانات');
     openDialog('استبدال البيانات من ملف Excel', [h('p', { class: 'alert', 'data-type': 'info', text: 'حمّل الأوراق الأول من هنا، عدّل عليها في Excel، وبعدين ارفعها. اسم كل ورقة في الملف لازم يفضل زي ما هو، وأول صف أسماء الأعمدة.' }), field('ملف Excel', input), plan, confirmField, box], [go]);
   }
+  function clearDialog(mode, r) {
+    const KEEP = ['settings', 'grades', 'centers', 'staff', 'staff_sessions'];
+    const isSheet = mode === 'sheet';
+    const box = note();
+    const confirmInput = h('input', { dir: 'ltr', autocomplete: 'off', maxlength: 10, placeholder: 'CLEAR' });
+    const title = isSheet ? `مسح كل بيانات «${nameOf(state.sheet)}»` : 'مسح كل المحتوى وإبقاء الإعدادات';
+    const info = isSheet
+      ? `سيتم مسح جميع الصفوف (${r.total} صف) داخل «${nameOf(state.sheet)}» مع بقاء بنية الجدول كما هي.`
+      : 'سيتم مسح جميع بيانات الطلاب والكورسات والمحاضرات والأكواد والمدفوعات والدرجات والسجلات والمنشورات، مع الإبقاء على: الإعدادات، المراحل، السناتر، وحسابات اللوحة.';
+    const go = h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+      if (confirmInput.value.trim() !== 'CLEAR') { alert(box, 'اكتب CLEAR بالحروف الكبيرة للتأكيد.'); confirmInput.focus(); return; }
+      busy(go, true);
+      const x = await call('admin.dataClear', isSheet ? { mode: 'sheet', sheet: state.sheet, confirm: 'CLEAR' } : { mode: 'content', confirm: 'CLEAR' });
+      busy(go, false);
+      if (!x.ok) { alert(box, message(x.code)); return; }
+      state.pending = [];
+      state.selected.clear();
+      state.offset = 0;
+      state.flash = isSheet ? `تم مسح جميع بيانات «${nameOf(state.sheet)}» بنجاح.` : `تم مسح كل المحتوى (${(x.cleared || []).length} جدول) وإبقاء الإعدادات والمراحل والسناتر وحسابات اللوحة.`;
+      dlg.close();
+      K.rerender();
+    } }, icon('trash'), 'تأكيد المسح');
+    openDialog(title, [h('p', { class: 'alert', 'data-type': 'warn', text: info }), field('اكتب CLEAR للتأكيد', confirmInput), box], [go, h('button', { class: 'btn outline', type: 'button', onclick: () => dlg.close() }, 'إلغاء')]);
+  }
   async function view() {
     const r = await prefetch();
     if (!r.ok) return failed(r, view);
@@ -216,7 +240,7 @@ window.PanelData = (() => {
     const tabs = h('div', { class: 'chips data-tabs', role: 'tablist', 'aria-label': 'الأوراق' }, r.sheets.map(s => h('button', { type: 'button', role: 'tab', class: 'chip' + (s.name === state.sheet ? ' active' : ''), 'aria-selected': String(s.name === state.sheet), onclick: () => {
       if (s.name === state.sheet) return;
       if (state.pending.length) { alert(msg, 'عندك تعديلات لسه متراجعتش في الورقة دي. احفظها أو اتراجع عنها الأول.', 'warn'); return; }
-      state.sheet = s.name; state.q = ''; state.offset = 0; K.rerender();
+      state.sheet = s.name; state.q = ''; state.offset = 0; state.selected.clear(); K.rerender();
     } }, nameOf(s.name), h('small', { class: 'num', text: String(s.rows) }))));
     const q = h('input', { type: 'search', value: state.q, placeholder: 'دوّر في الورقة دي', maxlength: 60, dir: 'auto' });
     const search = h('form', { class: 'toolbar', role: 'search', onsubmit: e => { e.preventDefault(); state.q = q.value.trim(); state.offset = 0; K.rerender(); } }, field('بحث', q), h('button', { class: 'btn outline', type: 'submit' }, icon('search'), 'بحث'));
@@ -228,24 +252,45 @@ window.PanelData = (() => {
       actions.push(one, pick, all);
     }
     if (K.can('data.import')) actions.push(h('button', { class: 'btn danger small', type: 'button', onclick: () => { if (state.pending.length) { alert(msg, 'احفظ تعديلاتك أو اتراجع عنها قبل الاستبدال.', 'warn'); return; } importer(r); } }, icon('upload'), 'استبدال من Excel'));
+    const KEEP_TABLES = ['settings', 'grades', 'centers', 'staff', 'staff_sessions'];
+    if (K.can('data.import') && !KEEP_TABLES.includes(state.sheet)) actions.push(h('button', { class: 'btn outline small', type: 'button', onclick: () => { if (state.pending.length) { alert(msg, 'احفظ تعديلاتك أو اتراجع عنها الأول.', 'warn'); return; } clearDialog('sheet', r); } }, icon('trash'), 'مسح الجدول'));
+    if (K.can('data.import')) actions.push(h('button', { class: 'btn danger small', type: 'button', onclick: () => { if (state.pending.length) { alert(msg, 'احفظ تعديلاتك أو اتراجع عنها الأول.', 'warn'); return; } clearDialog('content', r); } }, icon('trash'), 'مسح المحتوى وإبقاء الإعدادات'));
     const hidden = r.hidden && r.hidden.length ? h('p', { class: 'alert', 'data-type': 'info', text: 'الأعمدة دي مخفية للأمان ومش بتتحمل ولا بتتعدل: ' + r.hidden.join('، ') + '.' }) : null;
     const lockNote = K.can('data.edit') && locked ? h('p', { class: 'alert', 'data-type': 'info', text: 'الورقة دي محمية (حسابات أو جلسات أو سجلات)، فبتتعدل من القسم الخاص بيها بس.' }) : null;
     const byRow = new Map(state.pending.filter(p => p.row).map(p => [p.row, p]));
     const added = state.pending.filter(p => p.op === 'add');
     const bar = state.pending.length ? h('div', { class: 'pending-bar', role: 'status' }, h('span', {}, icon('edit'), h('b', { class: 'num', text: String(state.pending.length) }), ' تعديل مستني مراجعتك'), h('div', { class: 'toolbar' }, h('button', { class: 'btn primary small', type: 'button', onclick: () => review() }, icon('eye'), 'مراجعة وحفظ'), h('button', { class: 'btn outline small', type: 'button', onclick: () => { state.pending = []; K.rerender(); } }, icon('undo'), 'تراجع عن الكل'))) : null;
+    const pageNums = r.refs.map(ref => ref.n);
+    const allChecked = canEdit && pageNums.length > 0 && pageNums.every(n => state.selected.has(n));
     const head = r.headers.map(t => h('th', { scope: 'col', class: 'num', text: t }));
-    if (canEdit) head.unshift(h('th', { scope: 'col', text: '' }));
+    if (canEdit) {
+      const selAll = h('input', { type: 'checkbox', checked: allChecked, 'aria-label': 'تحديد كل صفوف الصفحة' });
+      selAll.addEventListener('change', () => { pageNums.forEach(n => selAll.checked ? state.selected.add(n) : state.selected.delete(n)); K.rerender(); });
+      head.unshift(h('th', { scope: 'col', text: '' }));
+      head.unshift(h('th', { scope: 'col' }, selAll));
+    }
     const body = r.rows.map((row, i) => {
-      const p = byRow.get(r.refs[i].n);
+      const refNum = r.refs[i].n;
+      const p = byRow.get(refNum);
       const cells = row.map((c, j) => { const col = r.headers[j]; const changed = p && p.op === 'update' && col in p.values; return h('td', { class: changed ? 'changed' : null }, cellOf(changed ? p.values[col] : c)); });
-      if (canEdit) cells.unshift(h('td', { class: 'row-tools' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تعديل الصف', title: 'تعديل', onclick: () => editor(r, i) }, icon('edit')), p && p.op === 'delete' ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تراجع عن الحذف', title: 'تراجع', onclick: () => { state.pending = state.pending.filter(x => x !== p); K.rerender(); } }, icon('undo')) : h('button', { class: 'icon-btn danger', type: 'button', 'aria-label': 'حذف الصف', title: 'حذف', onclick: () => stageDelete(r, i) }, icon('trash'))));
+      if (canEdit) {
+        const cb = h('input', { type: 'checkbox', checked: state.selected.has(refNum), 'aria-label': 'تحديد الصف' });
+        cb.addEventListener('change', () => { cb.checked ? state.selected.add(refNum) : state.selected.delete(refNum); K.rerender(); });
+        cells.unshift(h('td', { class: 'row-tools' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تعديل الصف', title: 'تعديل', onclick: () => editor(r, i) }, icon('edit')), p && p.op === 'delete' ? h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'تراجع عن الحذف', title: 'تراجع', onclick: () => { state.pending = state.pending.filter(x => x !== p); K.rerender(); } }, icon('undo')) : h('button', { class: 'icon-btn danger', type: 'button', 'aria-label': 'حذف الصف', title: 'حذف', onclick: () => stageDelete(r, i) }, icon('trash'))));
+        cells.unshift(h('td', { class: 'row-check' }, cb));
+      }
       return h('tr', { 'data-op': p ? p.op : null }, cells);
     });
-    const extra = added.map(p => { const cells = r.headers.map(c => h('td', { class: 'changed' }, cellOf(p.values[c] ?? ''))); if (canEdit) cells.unshift(h('td', { class: 'row-tools' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'شيل الصف الجديد', title: 'تراجع', onclick: () => { state.pending = state.pending.filter(x => x !== p); K.rerender(); } }, icon('undo')))); return h('tr', { 'data-op': 'add' }, cells); });
+    const extra = added.map(p => { const cells = r.headers.map(c => h('td', { class: 'changed' }, cellOf(p.values[c] ?? ''))); if (canEdit) { cells.unshift(h('td', { class: 'row-tools' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'شيل الصف الجديد', title: 'تراجع', onclick: () => { state.pending = state.pending.filter(x => x !== p); K.rerender(); } }, icon('undo')))); cells.unshift(h('td', {})); } return h('tr', { 'data-op': 'add' }, cells); });
     const table = r.rows.length || extra.length ? h('div', { class: 'table-wrap data-table' }, h('table', {}, h('thead', {}, h('tr', {}, head)), h('tbody', {}, extra, body))) : h('p', { class: 'empty', text: state.q ? 'مفيش نتائج.' : 'الورقة دي فاضية.' });
     const addBtn = canEdit ? h('button', { class: 'btn outline small', type: 'button', onclick: () => editor(r, -1) }, icon('plus'), 'إضافة صف') : null;
+    const delSelBtn = canEdit && state.selected.size ? h('button', { class: 'btn danger small', type: 'button', onclick: () => {
+      r.refs.forEach((ref, idx) => { if (!state.selected.has(ref.n)) return; state.pending = state.pending.filter(p => p.row !== ref.n); state.pending.push({ op: 'delete', row: ref.n, print: ref.h, title: rowTitle(r.headers, r.rows[idx]), before: Object.fromEntries(r.headers.map((c, i) => [c, r.rows[idx][i]])) }); });
+      state.selected.clear();
+      K.rerender();
+    } }, icon('trash'), `حذف المحدد (${state.selected.size})`) : null;
     setView(card('كل البيانات', `${nameOf(state.sheet)} · ${r.total} صف · الأحدث فوق`, actions.length ? actions : null,
-      tabs, msg, hidden, lockNote, bar, h('div', { class: 'toolbar data-tools' }, search, addBtn), table, pager(r.total, r.offset, 100, o => { state.offset = o; K.rerender(); })));
+      tabs, msg, hidden, lockNote, bar, h('div', { class: 'toolbar data-tools' }, search, addBtn, delSelBtn), table, pager(r.total, r.offset, 100, o => { state.offset = o; state.selected.clear(); K.rerender(); })));
   }
   return { view, prefetch };
 })();

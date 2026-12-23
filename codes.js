@@ -14,7 +14,7 @@ window.PanelCodes = (() => {
   const state = { q: '', offset: 0, kind: '', state: '', amount: '' };
   const codesKey = () => 'codes:' + JSON.stringify([state.q, state.offset, state.kind, state.state, state.amount]);
   const prefetch = () => K.get(codesKey(), () => call('admin.codes', { q: state.q, offset: state.offset, kind: state.kind, state: state.state, amount: parseInt(state.amount, 10) || 0 }));
-  const DEFAULT_MESSAGES = ['معا ألفا شاهين ديما متميزين. بالتوفيق يا بطل.', 'المذاكرة بفهم وربط هي أسرع طريق للتفوق.', 'كل محاضرة بتحلها بتقربك من الدرجة النهائية.', 'ركّز، حل الواجب، وراجع أول بأول. النتيجة هتفرق معاك.', 'التفوق قرار، وأنت أخدته. كمّل طريقك بثقة.', 'متأجلش مذاكرة النهارده لبكرة، الوقت هو سر نجاحك.'];
+  const DEFAULT_MESSAGES = ['مع ألفا الفيزياء دائمًا متميزون. بالتوفيق يا بطل.', 'المذاكرة بفهم وربط هي أسرع طريق للتفوق.', 'كل محاضرة بتحلها بتقربك من الدرجة النهائية.', 'ركّز، حل الواجب، وراجع أول بأول. النتيجة هتفرق معاك.', 'التفوق قرار، وأنت أخدته. كمّل طريقك بثقة.', 'متأجلش مذاكرة النهارده لبكرة، الوقت هو سر نجاحك.'];
   const pick = list => list[Math.floor(Math.random() * list.length)];
   function art() {
     if (art.p) return art.p;
@@ -45,20 +45,20 @@ window.PanelCodes = (() => {
       ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
       ctx.shadowBlur = Math.max(4, Math.round(hgt * 0.012));
       ctx.fillStyle = '#F8FAFC';
-      const d = fitText(ctx, c.desc, w * 0.51, Math.round(hgt * 0.046), 10, '700', '"Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif');
-      ctx.fillText(d, x + w * 0.687, y + hgt * 0.412);
+      const d = fitText(ctx, c.desc, w * 0.48, Math.round(hgt * 0.044), 10, '700', '"Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif');
+      ctx.fillText(d, x + w * 0.695, y + hgt * 0.408);
       ctx.direction = 'ltr';
       ctx.fillStyle = '#FFFFFF';
-      ctx.shadowColor = 'rgba(56, 189, 248, 0.75)';
+      ctx.shadowColor = 'rgba(0, 212, 200, 0.65)';
       ctx.shadowBlur = Math.max(6, Math.round(hgt * 0.018));
-      const code = fitText(ctx, c.code, w * 0.45, Math.round(hgt * 0.088), 12, '800', '"Inter", Arial, sans-serif');
-      ctx.fillText(code, x + w * 0.705, y + hgt * 0.635);
+      const code = fitText(ctx, c.code, w * 0.43, Math.round(hgt * 0.086), 12, '800', '"Inter", Arial, sans-serif');
+      ctx.fillText(code, x + w * 0.725, y + hgt * 0.630);
       ctx.direction = 'rtl';
-      ctx.fillStyle = '#FDE68A';
+      ctx.fillStyle = '#F3E3B8';
       ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
       ctx.shadowBlur = Math.max(4, Math.round(hgt * 0.01));
-      const m = fitText(ctx, c.msg, w * 0.51, Math.round(hgt * 0.032), 9, '600', '"IBM Plex Sans Arabic", "Alexandria", Tahoma, sans-serif');
-      ctx.fillText(m, x + w * 0.687, y + hgt * 0.846);
+      const m = fitText(ctx, c.msg, w * 0.52, Math.round(hgt * 0.031), 9, '600', '"IBM Plex Sans Arabic", "Alexandria", Tahoma, sans-serif');
+      ctx.fillText(m, x + w * 0.685, y + hgt * 0.840);
     } else {
       ctx.fillStyle = '#0A0F1A';
       ctx.fillRect(x, y, w, hgt);
@@ -70,7 +70,7 @@ window.PanelCodes = (() => {
       ctx.textBaseline = 'middle';
       ctx.direction = 'rtl';
       ctx.fillStyle = '#FFFFFF';
-      const brand = fitText(ctx, 'منصة ألفا شاهين', w * 0.8, Math.round(hgt * 0.075), 11, '700', '"Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif');
+      const brand = fitText(ctx, 'منصة ألفا الفيزياء', w * 0.8, Math.round(hgt * 0.075), 11, '700', '"Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif');
       ctx.fillText(brand, x + w * 0.5, y + hgt * 0.115);
       ctx.fillStyle = '#F1F5F9';
       const d = fitText(ctx, c.desc, w * 0.86, Math.round(hgt * 0.056), 10, '700', '"Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif');
@@ -91,7 +91,7 @@ window.PanelCodes = (() => {
       ctx.fillText(m, x + w * 0.5, y + hgt * 0.78);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '400 ' + Math.round(hgt * 0.032) + 'px "IBM Plex Sans Arabic", Tahoma, sans-serif';
-      ctx.fillText('معا ألفا شاهين ديما متميزين', x + w * 0.5, y + hgt * 0.9);
+      ctx.fillText('مع ألفا الفيزياء دائمًا متميزون', x + w * 0.5, y + hgt * 0.9);
     }
     ctx.restore();
   }
@@ -116,7 +116,7 @@ window.PanelCodes = (() => {
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
       pages.push({ bytes: new Uint8Array(await blob.arrayBuffer()), w: W, h: H });
     }
-    const pdf = ImgPdf.build(pages, 'Alpha Shaheen codes ' + batch);
+    const pdf = ImgPdf.build(pages, 'Alpha Physics codes ' + batch);
     const url = URL.createObjectURL(pdf);
     const a = h('a', { href: url, download: 'codes-' + batch + '-' + per + '.pdf' });
     document.body.append(a); a.click(); a.remove();

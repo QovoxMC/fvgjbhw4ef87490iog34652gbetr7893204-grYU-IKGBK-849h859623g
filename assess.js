@@ -1,8 +1,8 @@
 window.PanelAssess = (() => {
   const K = window.Kit;
   const { h, icon, call, setView, failed, tone, note, card, field, select, check, grid, confirmButton, openDialog, dlg, busy, alert, message, date } = K;
-  const KIND = { homework: 'واجب', exam: 'امتحان' };
-  const TYPE = { questions: 'أسئلة مكتوبة', pdf: 'ملف PDF، كل صفحة سؤال' };
+  const KIND = { homework: 'واجب', submit: 'تسليم الواجب', exam: 'امتحان' };
+  const TYPE = { questions: 'أسئلة مكتوبة', pdf: 'ملف PDF، كل صفحة سؤال', sheet: 'بابل شيت (من سؤال إلى سؤال)' };
   const LABELS = { abc: ['a', 'b', 'c', 'd', 'e', 'f'], ABC: ['A', 'B', 'C', 'D', 'E', 'F'], num: ['1', '2', '3', '4', '5', '6'], ar: ['أ', 'ب', 'ج', 'د', 'هـ', 'و'] };
   const LABEL_NAMES = { abc: 'a, b, c, d', ABC: 'A, B, C, D', num: '1, 2, 3, 4', ar: 'أ, ب, ج, د' };
   const REVIEW = { none: 'متظهرش للطالب', submit: 'تظهر بعد ما يسلّم على طول', close: 'تظهر بعد ميعاد القفل' };
@@ -26,18 +26,18 @@ window.PanelAssess = (() => {
     if (!r.ok) return failed(r, list);
     const msg = note('success');
     const box = h('div', { class: 'list' });
-    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'تصفية' }, [['all', 'الكل'], ['homework', 'الواجبات'], ['exam', 'الامتحانات']].map(([k, t]) => h('button', { class: 'chip' + (filter === k ? ' active' : ''), type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; list(); } }, t)));
+    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'تصفية' }, [['all', 'الكل'], ['homework', 'الواجبات'], ['submit', 'تسليم الواجب'], ['exam', 'الامتحانات']].map(([k, t]) => h('button', { class: 'chip' + (filter === k ? ' active' : ''), type: 'button', 'aria-pressed': String(filter === k), onclick: () => { filter = k; list(); } }, t)));
     const shown = r.assessments.filter(a => filter === 'all' || a.kind === filter);
     box.replaceChildren(...(shown.length ? shown.map(a => h('div', { class: 'row-item course-row assess-row' },
-      h('span', { class: 'assess-icon', 'data-kind': a.kind }, icon(a.kind === 'exam' ? 'timer' : 'clipboard')),
+      h('span', { class: 'assess-icon', 'data-kind': a.kind }, icon(a.kind === 'exam' ? 'timer' : a.kind === 'submit' ? 'list' : 'clipboard')),
       h('div', { class: 'course-info' }, h('b', { text: a.title }),
-        h('small', { class: 'muted', text: [a.count + ' سؤال', a.type === 'pdf' ? 'أسئلة بالصور' : 'أسئلة مكتوبة', a.minutes ? a.minutes + ' دقيقة' : 'بدون وقت', LABEL_NAMES[a.labels], windowText(a)].filter(Boolean).join(' · ') }),
+        h('small', { class: 'muted', text: [a.count + ' سؤال', a.type === 'sheet' ? ('بابل شيت: ' + (a.startQ || 1) + '–' + (a.endQ || a.count)) : a.type === 'pdf' ? 'أسئلة بالصور' : 'أسئلة مكتوبة', a.minutes ? a.minutes + ' دقيقة' : 'بدون وقت', LABEL_NAMES[a.labels], windowText(a)].filter(Boolean).join(' · ') }),
         h('small', { text: a.lectures.length ? 'في: ' + a.lectures.join('، ') : 'مش مضاف لأي محاضرة لسه' })),
-      h('div', { class: 'actions' }, tone(KIND[a.kind], a.kind === 'exam' ? 'bad' : 'ok'), a.active ? null : tone('مخفي', 'warn'), tone(a.attempts + ' طالب', ''),
+      h('div', { class: 'actions' }, tone(KIND[a.kind] || a.kind, a.kind === 'exam' ? 'bad' : a.kind === 'submit' ? 'info' : 'ok'), a.active ? null : tone('مخفي', 'warn'), tone(a.attempts + ' طالب', ''),
         K.can('results.view') ? h('button', { class: 'btn outline small', type: 'button', onclick: () => results(a) }, icon('chart'), 'الدرجات') : null,
         K.can('assess.edit') ? h('button', { class: 'btn outline small', type: 'button', onclick: () => editor(a.id) }, icon('edit'), 'تعديل') : null,
         K.can('assess.edit') ? confirmButton('حذف', 'danger small', async btn => { busy(btn, true); const x = await call('admin.assessDelete', { id: a.id }); busy(btn, false); if (!x.ok) { alert(msg, message(x.code), 'error'); return; } K.put('assess', x); alert(msg, 'اتحذف، واتشال من كل المحاضرات. الدرجات القديمة لسه محفوظة في الشيت.', 'success'); list(); }) : null))) : [h('p', { class: 'empty', text: r.assessments.length ? 'مفيش حاجة هنا.' : 'لسه مفيش واجبات أو امتحانات. ابدأ بواحد جديد، وبعدين ضيفه جوه أي محاضرة.' })]));
-    const add = K.can('assess.edit') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => editor(null, 'homework') }, icon('clipboard'), 'واجب جديد'), h('button', { class: 'btn outline', type: 'button', onclick: () => editor(null, 'exam') }, icon('timer'), 'امتحان جديد')] : null;
+    const add = K.can('assess.edit') ? [h('button', { class: 'btn primary', type: 'button', onclick: () => editor(null, 'homework') }, icon('clipboard'), 'واجب جديد'), h('button', { class: 'btn outline', type: 'button', onclick: () => editor(null, 'submit') }, icon('list'), 'تسليم واجب جديد'), h('button', { class: 'btn outline', type: 'button', onclick: () => editor(null, 'exam') }, icon('timer'), 'امتحان جديد')] : null;
     setView(card('الواجبات والامتحانات', 'اعمل الواجب أو الامتحان هنا، وبعدين ضيفه جوه المحاضرة من «الدورات والمحاضرات».', add,
       h('ol', { class: 'steps-guide' }, h('li', { text: 'نوعين: أسئلة تكتبها هنا وتختار الإجابة الصح، أو ملف PDF كل صفحة فيه سؤال وتحدد إجابة كل صفحة.' }), h('li', { text: 'الواجب ممكن يكون من غير وقت، والامتحان لازم له وقت. الطالب لو خرج من الامتحان مش بيقدر يكمل.' }), h('li', { text: 'الإجابات الصح مش بتوصل لجهاز الطالب غير بعد ما يسلّم، ولو انت سمحت بكده.' })),
       msg, chips, box));
@@ -51,17 +51,17 @@ window.PanelAssess = (() => {
       if (!r.ok) { openDialog('تعذر الفتح', [h('p', { class: 'alert', text: message(r.code) })], [h('button', { class: 'btn outline', type: 'button', onclick: () => dlg.close() }, 'إغلاق')]); return; }
       a = r.assessment;
       a.questions = a.questions.map(q => ({ text: q.text, choices: q.choices.slice(), answer: q.answer }));
-      a.answers = a.answers.slice();
+      a.answers = (a.answers || []).slice(); a.startQ = Math.max(1, parseInt(a.startQ, 10) || 1); a.endQ = Math.max(a.startQ, parseInt(a.endQ, 10) || a.startQ); a.showScore = a.showScore !== false;
     } else {
-      const k = kind === 'exam' ? 'exam' : 'homework';
-      a = { id: '', title: '', kind: k, type: 'questions', minutes: k === 'exam' ? 30 : 0, labels: 'abc', shuffle: false, review: k === 'exam' ? 'none' : 'submit', active: true, startsAt: '', endsAt: '', questions: [{ text: '', choices: ['', '', '', ''], answer: -1 }], file: '', pages: 0, choices: 4, answers: [] };
+      const k = ['exam', 'submit'].includes(kind) ? kind : 'homework';
+      a = { id: '', title: '', kind: k, type: k === 'submit' ? 'sheet' : 'questions', minutes: k === 'exam' ? 30 : 0, labels: k === 'submit' ? 'ar' : 'abc', shuffle: false, review: k === 'exam' ? 'none' : 'submit', showScore: true, active: true, startsAt: '', endsAt: '', questions: [{ text: '', choices: ['', '', '', ''], answer: -1 }], file: '', pages: 0, choices: 4, startQ: 1, endQ: 10, answers: k === 'submit' ? Array(10).fill(-1) : [] };
     }
     const meta = await K.get('assess', () => call('admin.assess'));
     const pdfFiles = () => (meta.ok ? meta.files : []);
     const box = note();
     const queue = h('div', { class: 'list' });
     const f = {
-      title: h('input', { value: a.title, maxlength: 120, placeholder: a.kind === 'exam' ? 'مثال: امتحان الباب الأول' : 'مثال: واجب المحاضرة التالتة', autocomplete: 'off' }),
+      title: h('input', { value: a.title, maxlength: 120, placeholder: a.kind === 'exam' ? 'مثال: امتحان الباب الأول' : a.kind === 'submit' ? 'مثال: تسليم واجب الدرس الأول (ص 15)' : 'مثال: واجب المحاضرة التالتة', autocomplete: 'off' }),
       minutes: h('input', { type: 'number', min: 0, max: 300, dir: 'ltr', value: String(a.minutes || 0) }),
       labels: select(Object.entries(LABEL_NAMES).map(([k, t]) => [k, t]), a.labels),
       review: select(Object.entries(REVIEW), a.review),
@@ -69,6 +69,7 @@ window.PanelAssess = (() => {
       ends: h('input', { type: 'datetime-local', dir: 'ltr', value: toLocal(a.endsAt) })
     };
     const shuffle = check('ترتيب مختلف للأسئلة لكل طالب', a.shuffle);
+    const showScore = check('إظهار الدرجة للطالب بعد التسليم', a.showScore !== false);
     const active = check('ظاهر للطلاب', a.active);
     f.title.addEventListener('input', () => { a.title = f.title.value; });
     f.minutes.addEventListener('input', () => { a.minutes = Math.max(0, parseInt(f.minutes.value, 10) || 0); });
@@ -77,6 +78,7 @@ window.PanelAssess = (() => {
     f.starts.addEventListener('change', () => { a.startsAt = fromLocal(f.starts.value); });
     f.ends.addEventListener('change', () => { a.endsAt = fromLocal(f.ends.value); });
     shuffle.box.addEventListener('change', () => { a.shuffle = shuffle.box.checked; });
+    showScore.box.addEventListener('change', () => { a.showScore = showScore.box.checked; });
     active.box.addEventListener('change', () => { a.active = active.box.checked; });
     const seg = (name, options, value, onPick) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': name }, options.map(([v, t, ic]) => h('button', { type: 'button', class: 'seg-btn' + (v === value ? ' active' : ''), role: 'radio', 'aria-checked': String(v === value), onclick: () => onPick(v) }, ic ? icon(ic) : null, t)));
     const kindBox = h('div');
@@ -84,8 +86,19 @@ window.PanelAssess = (() => {
     const timeHint = h('span', { class: 'hint' });
     const body = h('div', { class: 'assess-body' });
     function drawHead() {
-      kindBox.replaceChildren(seg('النوع', [['homework', 'واجب', 'clipboard'], ['exam', 'امتحان', 'timer']], a.kind, v => { a.kind = v; if (v === 'exam' && !a.minutes) { a.minutes = 30; f.minutes.value = '30'; } drawHead(); }));
-      typeBox.replaceChildren(seg('شكل الأسئلة', [['questions', 'أسئلة مكتوبة', 'list'], ['pdf', 'أسئلة بالصور', 'pdf']], a.type, v => { a.type = v; drawHead(); drawBody(); }));
+      kindBox.replaceChildren(seg('النوع', [['homework', 'واجب', 'clipboard'], ['submit', 'تسليم الواجب', 'list'], ['exam', 'امتحان', 'timer']], a.kind, v => {
+        a.kind = v;
+        if (v === 'submit') { a.type = 'sheet'; a.shuffle = false; shuffle.box.checked = false; if (!a.endQ || a.endQ < a.startQ) { a.startQ = 1; a.endQ = 10; } }
+        else if (a.type === 'sheet') { a.type = 'questions'; }
+        if (v === 'exam' && !a.minutes) { a.minutes = 30; f.minutes.value = '30'; }
+        drawHead(); drawBody();
+      }));
+      if (a.kind === 'submit') {
+        typeBox.replaceChildren(h('span', { class: 'muted small', text: 'نظام البابل شيت: حدد رقم سؤال البداية والنهاية، واختار الإجابة الصح لكل سؤال فقط (الأسئلة تكون في كتاب الطالب).' }));
+      } else {
+        typeBox.replaceChildren(seg('شكل الأسئلة', [['questions', 'أسئلة مكتوبة', 'list'], ['pdf', 'أسئلة بالصور', 'pdf']], a.type, v => { a.type = v; drawHead(); drawBody(); }));
+      }
+      shuffle.el.hidden = a.type === 'sheet';
       timeHint.textContent = a.kind === 'exam' ? 'إجباري للامتحان. لو الطالب خرج من الصفحة الامتحان بيتقفل على إجاباته.' : '0 = من غير وقت. الطالب يقدر يقفل ويرجع يكمل.';
     }
     const labelOf = i => LABELS[a.labels][i] || String(i + 1);
@@ -181,7 +194,82 @@ window.PanelAssess = (() => {
       } else parts.push(h('p', { class: 'empty', text: 'ارفع صور الأسئلة (كل صورة سؤال) أو ملف PDF، وبعدها حدد الإجابة الصح تحت كل سؤال. الصور بتتجمع في ملف على جهازك الأول وبتشوف المعاينة قبل الرفع.' }));
       body.replaceChildren(...parts);
     }
-    function drawBody() { if (a.type === 'pdf') drawPdf(); else drawQuestions(); }
+    function drawSheet() {
+      const startInput = h('input', { type: 'number', min: 1, max: 10000, dir: 'ltr', value: String(a.startQ || 1) });
+      const endInput = h('input', { type: 'number', min: 1, max: 10299, dir: 'ltr', value: String(a.endQ || 10) });
+      const choicesSel = select([2, 3, 4, 5, 6].map(n => [String(n), n + ' اختيارات']), String(a.choices || 4));
+      const sheetBox = h('div', { class: 'sheet-grid' });
+      const progress = h('span', { class: 'pill' });
+      function syncAnswers() {
+        const s = Math.max(1, Math.min(10000, parseInt(startInput.value, 10) || 1));
+        let e = Math.max(s, parseInt(endInput.value, 10) || s);
+        if (e - s + 1 > 300) e = s + 299;
+        a.startQ = s; a.endQ = e;
+        const count = e - s + 1;
+        a.answers = Array.from({ length: count }, (_, i) => {
+          const prev = a.answers[i];
+          return Number.isInteger(prev) && prev >= 0 && prev < a.choices ? prev : -1;
+        });
+        paint();
+      }
+      function paint() {
+        const count = a.endQ - a.startQ + 1;
+        const done = a.answers.filter(x => x >= 0).length;
+        progress.textContent = done + ' / ' + count + ' إجابة محددة';
+        progress.dataset.tone = count && done === count ? 'ok' : 'warn';
+        sheetBox.replaceChildren(...Array.from({ length: count }, (_, i) => {
+          const qNum = a.startQ + i;
+          const row = h('div', { class: 'sheet-row' + (a.answers[i] >= 0 ? ' done' : ' missing') });
+          const num = h('b', { class: 'sheet-num num', dir: 'ltr', text: String(qNum) });
+          const bubbles = h('div', { class: 'sheet-bubbles' },
+            Array.from({ length: a.choices }, (_, j) =>
+              h('button', {
+                type: 'button',
+                class: 'sheet-btn' + (a.answers[i] === j ? ' on' : ''),
+                'aria-pressed': String(a.answers[i] === j),
+                'aria-label': 'سؤال ' + qNum + ' الإجابة ' + labelOf(j),
+                onclick: ev => {
+                  a.answers[i] = j;
+                  ev.currentTarget.parentNode.querySelectorAll('.sheet-btn').forEach((b, k) => {
+                    b.classList.toggle('on', k === j);
+                    b.setAttribute('aria-pressed', String(k === j));
+                  });
+                  row.classList.remove('missing');
+                  row.classList.add('done');
+                  const d2 = a.answers.filter(x => x >= 0).length;
+                  progress.textContent = d2 + ' / ' + count + ' إجابة محددة';
+                  progress.dataset.tone = count && d2 === count ? 'ok' : 'warn';
+                }
+              }, labelOf(j))
+            )
+          );
+          row.append(num, bubbles);
+          return row;
+        }));
+      }
+      startInput.addEventListener('change', syncAnswers);
+      endInput.addEventListener('change', syncAnswers);
+      choicesSel.addEventListener('change', () => {
+        a.choices = Number(choicesSel.value);
+        a.answers = a.answers.map(x => (x >= a.choices ? -1 : x));
+        paint();
+      });
+      syncAnswers();
+      body.replaceChildren(
+        h('div', { class: 'form-grid' },
+          field('سؤال البداية', startInput, 'مثال: 1'),
+          field('سؤال النهاية', endInput, 'مثال: 10 (بحد أقصى 300 سؤال)'),
+          field('عدد الاختيارات لكل سؤال', choicesSel)
+        ),
+        h('div', { class: 'toolbar' },
+          h('span', { class: 'muted', text: 'الأسئلة من ' + a.startQ + ' إلى ' + a.endQ + ' (' + (a.endQ - a.startQ + 1) + ' سؤال) — اختار الإجابة الصحيحة لكل سؤال:' }),
+          h('span', { class: 'spacer' }),
+          progress
+        ),
+        sheetBox
+      );
+    }
+    function drawBody() { if (a.type === 'sheet') drawSheet(); else if (a.type === 'pdf') drawPdf(); else drawQuestions(); }
     const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
       a.title = f.title.value.trim().replace(/\s+/g, ' ');
       a.minutes = Math.max(0, parseInt(f.minutes.value, 10) || 0);
@@ -189,8 +277,16 @@ window.PanelAssess = (() => {
       if (a.kind === 'exam' && a.minutes < 1) { alert(box, message('exam_time')); f.minutes.focus(); return; }
       if (a.minutes > 300) { alert(box, 'الوقت لحد 300 دقيقة.'); return; }
       if (a.startsAt && a.endsAt && Date.parse(a.endsAt) <= Date.parse(a.startsAt)) { alert(box, message('dates')); return; }
-      const payload = { id: a.id, title: a.title, kind: a.kind, type: a.type, minutes: a.minutes, labels: a.labels, shuffle: a.shuffle, review: a.review, active: a.active, startsAt: a.startsAt, endsAt: a.endsAt };
-      if (a.type === 'questions') {
+      const payload = { id: a.id, title: a.title, kind: a.kind, type: a.type, minutes: a.minutes, labels: a.labels, shuffle: a.type === 'sheet' ? false : a.shuffle, review: a.review, showScore: a.showScore !== false, active: a.active, startsAt: a.startsAt, endsAt: a.endsAt };
+      if (a.type === 'sheet') {
+        const s = Math.max(1, parseInt(a.startQ, 10) || 1);
+        const e = Math.max(s, parseInt(a.endQ, 10) || s);
+        const count = e - s + 1;
+        if (count > 300) { alert(box, 'الحد الأقصى 300 سؤال في التسليم الواحد.'); return; }
+        const miss = a.answers.slice(0, count).findIndex(x => !(x >= 0));
+        if (miss !== -1) { alert(box, `حدد الإجابة الصح للسؤال رقم ${s + miss}.`); body.querySelectorAll('.sheet-row')[miss]?.scrollIntoView({ block: 'center' }); return; }
+        Object.assign(payload, { startQ: s, endQ: e, choices: a.choices || 4, pages: count, answers: a.answers.slice(0, count) });
+      } else if (a.type === 'questions') {
         const bad = a.questions.findIndex(q => !q.text.trim() || q.choices.some(c => !c.trim()) || q.answer < 0 || q.answer >= q.choices.length);
         if (bad !== -1) { alert(box, `السؤال رقم ${bad + 1} محتاج نص، وكل اختياراته مكتوبة، وإجابة صح.`); body.querySelectorAll('.q-card')[bad]?.scrollIntoView({ block: 'center' }); return; }
         payload.questions = a.questions.map(q => ({ text: q.text.trim(), choices: q.choices.map(c => c.trim()), answer: q.answer }));
@@ -216,7 +312,7 @@ window.PanelAssess = (() => {
       openDialog(a.id ? 'تعديل ' + KIND[a.kind] : KIND[a.kind] + ' جديد', [
         h('div', { class: 'form-grid' }, field('العنوان', f.title, '', true), h('div', { class: 'field' }, h('span', { class: 'label', text: 'النوع' }), kindBox), field('الوقت بالدقايق', f.minutes, '', false), h('div', { class: 'field wide' }, timeHint),
           field('شكل حروف الاختيارات', f.labels), field('الإجابات الصح بعد التسليم', f.review, 'لو اخترت «بعد ميعاد القفل» لازم تحدد ميعاد القفل.'), field('يتفتح من', f.starts, 'اختياري'), field('يتقفل في', f.ends, 'اختياري. بعده محدش يقدر يبدأ.')),
-        h('div', { class: 'list' }, shuffle.el, active.el),
+        h('div', { class: 'list' }, shuffle.el, showScore.el, active.el),
         h('div', { class: 'field' }, h('span', { class: 'label', text: 'الأسئلة' }), typeBox), body, box
       ], [save, h('button', { class: 'btn outline', type: 'button', onclick: () => (back ? back(null) : dlg.close()) }, back ? 'رجوع للمحاضرة' : 'إلغاء')]);
       drawHead();
