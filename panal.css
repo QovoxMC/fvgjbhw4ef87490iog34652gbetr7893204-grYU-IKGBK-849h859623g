@@ -84,7 +84,6 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .change-list{display:grid;gap:10px;max-height:56vh;overflow:auto}.change{display:grid;gap:8px;padding:12px;border:1px solid var(--border);border-inline-start:4px solid var(--warn);border-radius:10px;background:var(--bg)}.change[data-op=delete]{border-inline-start-color:var(--danger)}.change[data-op=add]{border-inline-start-color:var(--success)}.change-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.change-head b{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .diff{width:100%;border-collapse:collapse;font-size:13px}.diff th,.diff td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:start;vertical-align:top;overflow-wrap:anywhere}.diff td.was{color:var(--danger);text-decoration:line-through;opacity:.85}.diff td.now{color:var(--success);font-weight:600}
 
-
 .nav a,.side-action{position:relative;overflow:hidden;isolation:isolate;transition:background-color .2s,color .2s,padding-inline-start .24s cubic-bezier(.22,.61,.36,1)}
 .nav a:hover,.nav a.active,.side-action:hover{padding-inline-start:26px}
 
@@ -126,7 +125,6 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .stats .stat{border-color:var(--border)}
 .stats .stat b{color:var(--gold)}
 
-/* تسليم الواجب (Bubble Sheet Admin Editor) */
 .assess-icon[data-kind=submit]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .item-row .kind[data-kind=submit]{color:var(--accent)}
 .sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;max-height:50dvh;overflow-y:auto;padding:4px 2px}
@@ -139,7 +137,6 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
 .sheet-btn:hover{border-color:var(--accent);color:var(--accent)}
 .sheet-btn.on{background:var(--accent);border-color:var(--accent);color:#0B0F17}
 
-/* ==================== Centered Popup Notifications (Mobile / Tablet / Desktop) ==================== */
 .alpha-popups{
   position:fixed;
   top:20px;
@@ -246,13 +243,13 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
   from{transform:scaleX(1)}
   to{transform:scaleX(0)}
 }
-/* Tablet */
+
 @media (max-width:900px){
   .alpha-popups{top:16px;width:min(400px,calc(100vw - 28px))}
   .alpha-popup{padding:13px 16px 15px}
   .alpha-popup-msg{font-size:.91rem}
 }
-/* Phone */
+
 @media (max-width:540px){
   .alpha-popups{top:12px;width:calc(100vw - 20px)}
   .alpha-popup{padding:11px 13px 14px;gap:10px;border-radius:14px}

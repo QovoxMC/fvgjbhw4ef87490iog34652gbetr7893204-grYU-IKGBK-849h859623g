@@ -224,7 +224,7 @@ const Panel = (() => {
   }
   function pill(status) { const s = STATUS[status] || [status || '—', '']; return h('span', { class: 'pill', 'data-tone': s[1], text: s[0] }); }
   function busy(btn, on) { if (!btn) return; btn.disabled = on; btn.classList.toggle('loading', on); btn.setAttribute('aria-busy', String(on)); }
-  /* ---- Centered Popup Notifications (Admin Panel) ---- */
+
   const PANEL_DEV_RE = /(failed to fetch|networkerror|typeerror|syntaxerror|referenceerror|unexpected token|json\.parse|\bcors\b|\berr_[a-z_]+|\bhttp\s*[45]\d\d\b|workers\.dev|d1_error|sqlite|wrangler|cloudflare|stack\s*trace|undefined is not|cannot read prop|اعدادات\s+الوركر|إعدادات\s+الوركر|بايندنج|متغيرات\s+البيئة)/i;
   const PANEL_LOADING_RE = /^(جاري |جارٍ |يتم )/;
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -271,7 +271,7 @@ const Panel = (() => {
     const clean = sanitizePanelMsg(text, kind);
     if (!clean) return;
     if (kind === 'info' && PANEL_LOADING_RE.test(clean)) return;
-    // Default 3s; scales gently with message length up to 5.4s max
+
     const duration = Math.min(5400, Math.max(3000, 3000 + Math.max(0, clean.length - 32) * 32));
     const host = getPopupStack();
     while (host.children.length >= 2) host.firstElementChild.remove();
