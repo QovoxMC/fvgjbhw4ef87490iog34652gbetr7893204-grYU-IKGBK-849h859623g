@@ -45,17 +45,17 @@ const Panel = (() => {
     note_required: 'اخترت «سبب تاني»، اكتب السبب في الملاحظة.',
     audience: 'حدد المراحل أو الأرقام اللي الإشعار هيظهر لها.',
     dates: 'ميعاد الانتهاء لازم يكون بعد ميعاد البداية.',
-    site_url: 'فحص الموقع غير جاهز. تواصل مع المسؤول عن إعداد المنصة.',
+    site_url: 'فحص الموقع مش متاح دلوقتي. جرّب تاني بعد شوية.',
     manifest: 'تعذر قراءة قائمة ملفات الموقع. أعد رفع الموقع بالكامل أو تواصل مع المسؤول.',
     center: 'اختار السنتر والميعاد، أو خليه أونلاين.',
     file: 'في عنصر في المحاضرة من غير ملف أو الملف اتحذف. اختار ملف لكل عنصر.',
     file_used: 'الملف ده مستخدم في محاضرة. شيله من المحاضرة الأول.',
     drive_folder: 'فولدر حفظ الملفات غير جاهز. تواصل مع المسؤول عن إعداد المنصة.',
-    drive_keys: 'إعدادات حساب رفع الملفات ناقصة. تواصل مع المسؤول.',
-    drive_auth: 'تعذر الاتصال بحساب رفع الملفات. تواصل مع المسؤول.',
-    drive_quota: 'مساحة حساب رفع الملفات غير متاحة. تواصل مع المسؤول لتغيير حساب التخزين.',
-    drive_scope: 'صلاحيات رفع الملفات غير مكتملة. تواصل مع المسؤول لتفعيلها.',
-    drive_access: 'حساب رفع الملفات لا يستطيع الوصول للفولدر. تواصل مع المسؤول.',
+    drive_keys: 'خدمة رفع الملفات مش متاحة دلوقتي. جرّب تاني بعد شوية.',
+    drive_auth: 'تعذر رفع الملف دلوقتي. جرّب تاني بعد شوية.',
+    drive_quota: 'مساحة حفظ الملفات ممتلئة حالياً. تواصل مع الإدارة.',
+    drive_scope: 'تعذر رفع الملف حالياً. جرّب تاني بعد شوية.',
+    drive_access: 'تعذر حفظ الملف حالياً. جرّب تاني بعد شوية.',
     drive: 'تعذر إتمام عملية الملف الآن. جرّب تاني بعد شوية.',
     upload_expired: 'جلسة الرفع انتهت. ابدأ رفع الملف من الأول.',
     upload: 'تعذر رفع الصورة. حاول لاحقًا أو تواصل مع المسؤول.',
@@ -224,7 +224,94 @@ const Panel = (() => {
   }
   function pill(status) { const s = STATUS[status] || [status || '—', '']; return h('span', { class: 'pill', 'data-tone': s[1], text: s[0] }); }
   function busy(btn, on) { if (!btn) return; btn.disabled = on; btn.classList.toggle('loading', on); btn.setAttribute('aria-busy', String(on)); }
-  function alert(el, text, type = 'error') { el.textContent = text || ''; el.dataset.type = type; el.hidden = !text; }
+  /* ---- Centered Popup Notifications (Admin Panel) ---- */
+  const PANEL_DEV_RE = /(failed to fetch|networkerror|typeerror|syntaxerror|referenceerror|unexpected token|json\.parse|\bcors\b|\berr_[a-z_]+|\bhttp\s*[45]\d\d\b|workers\.dev|d1_error|sqlite|wrangler|cloudflare|stack\s*trace|undefined is not|cannot read prop|اعدادات\s+الوركر|إعدادات\s+الوركر|بايندنج|متغيرات\s+البيئة)/i;
+  const PANEL_LOADING_RE = /^(جاري |جارٍ |يتم )/;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function sanitizePanelMsg(raw, type) {
+    const t = String(raw || '').trim();
+    if (!t) return '';
+    if (PANEL_DEV_RE.test(t)) {
+      return type === 'success'
+        ? 'تمت العملية بنجاح.'
+        : 'حدث خطأ في الاتصال بالخادم. جرّب تاني بعد شوية.';
+    }
+    return t;
+  }
+  function makePopupIcon(type) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(SVG_NS, 'path');
+    if (type === 'success') p.setAttribute('d', 'M5 12.5l4.5 4.5L19 7.5');
+    else if (type === 'error') p.setAttribute('d', 'M6.5 6.5l11 11M17.5 6.5l-11 11');
+    else p.setAttribute('d', 'M12 11v5M12 7.5h.01');
+    svg.append(p);
+    return svg;
+  }
+  let popupStack = null;
+  function getPopupStack() {
+    if (!popupStack || !popupStack.isConnected) {
+      popupStack = document.createElement('div');
+      popupStack.id = 'alpha-popups';
+      popupStack.className = 'alpha-popups';
+      popupStack.setAttribute('aria-live', 'assertive');
+      popupStack.setAttribute('aria-atomic', 'true');
+      document.body.append(popupStack);
+    }
+    return popupStack;
+  }
+  function panelNotify(text, type = 'error') {
+    const kind = type === 'success' ? 'success' : type === 'info' ? 'info' : 'error';
+    const clean = sanitizePanelMsg(text, kind);
+    if (!clean) return;
+    if (kind === 'info' && PANEL_LOADING_RE.test(clean)) return;
+    // Default 3s; scales gently with message length up to 5.4s max
+    const duration = Math.min(5400, Math.max(3000, 3000 + Math.max(0, clean.length - 32) * 32));
+    const host = getPopupStack();
+    while (host.children.length >= 2) host.firstElementChild.remove();
+    const card = document.createElement('div');
+    card.className = `alpha-popup alpha-popup-${kind}`;
+    card.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+    card.style.setProperty('--popup-ms', `${duration}ms`);
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'alpha-popup-icon';
+    iconWrap.append(makePopupIcon(kind));
+    const msg = document.createElement('p');
+    msg.className = 'alpha-popup-msg';
+    msg.textContent = clean;
+    const bar = document.createElement('span');
+    bar.className = 'alpha-popup-bar';
+    card.append(iconWrap, msg, bar);
+    host.append(card);
+    let closed = false, timer = 0;
+    const dismiss = () => {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
+      card.classList.add('is-leaving');
+      setTimeout(() => card.remove(), 260);
+    };
+    card.addEventListener('click', dismiss);
+    timer = setTimeout(dismiss, duration);
+  }
+  window.alphaNotify = panelNotify;
+  function alert(el, text, type = 'error') {
+    if (el) {
+      const showInline = !!(text && type === 'info');
+      el.textContent = showInline ? sanitizePanelMsg(text, type) : '';
+      el.dataset.type = type;
+      el.hidden = !showInline;
+    }
+    if (text && (type === 'error' || type === 'success' || type === 'info')) {
+      panelNotify(text, type);
+    }
+  }
   const workerOrigin = idx => new URL(APIS[typeof idx === 'number' && idx >= 0 && idx < APIS.length ? idx : apiIdx]).origin;
-  return { workerOrigin, apis: () => APIS.slice(), currentApiIndex: () => apiIdx, setApiIndex: setApiIdx, api, h, icon, date, pill, busy, alert, message: c => messages[c] || (!c || c === 'server' ? messages.server : 'تعذر إتمام الطلب الآن. راجع البيانات وحاول مرة أخرى.'), PERM_LABELS, GROUP_LABELS, ROLE_LABELS, token: session.get, setToken: session.set, clearToken: session.del };
+  return { workerOrigin, apis: () => APIS.slice(), currentApiIndex: () => apiIdx, setApiIndex: setApiIdx, api, h, icon, date, pill, busy, alert, notify: panelNotify, message: c => messages[c] || (!c || c === 'server' ? messages.server : 'تعذر إتمام الطلب الآن. راجع البيانات وحاول مرة أخرى.'), PERM_LABELS, GROUP_LABELS, ROLE_LABELS, token: session.get, setToken: session.set, clearToken: session.del };
 })();
